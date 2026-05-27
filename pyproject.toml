@@ -1,0 +1,19 @@
+[project]
+name = "dumpit"
+version = "0.1.0"
+description = "Backup e restore lógico de bancos MySQL via mysqldump + pymysql"
+readme = "README.md"
+authors = [
+    { name = "Karyl Chesman" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "pymysql>=1.2.0",
+]
+
+[project.scripts]
+dumpit = "dumpit.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9.15,<0.10.0"]
+build-backend = "uv_build"
