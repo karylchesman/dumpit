@@ -2,36 +2,36 @@
 
 ## About
 
-`dumpit` é uma ferramenta de linha de comando para backup e restore lógico de bancos de dados MySQL. Ela combina o `mysqldump` para exportar schemas com exportação direta de dados via Python, gerando um diretório estruturado com schema SQL e arquivos TSV por tabela. O restore usa `LOAD DATA LOCAL INFILE` para reimportar os dados de forma eficiente.
+`dumpit` is a command-line tool for logical backup and restore of MySQL databases. It combines `mysqldump` for exporting schemas with direct data export via Python, generating a structured directory with SQL schema and TSV files per table. The restore uses `LOAD DATA LOCAL INFILE` to efficiently reimport data.
 
 ## Key Features
 
-- **Backup lógico por tabela**: exporta o schema completo do banco e um arquivo de dados `.tsv` por tabela, facilitando inspeção e restauração seletiva.
-- **Compressão opcional**: ao usar `--compress`, o diretório de backup é empacotado em `.tar.gz` ao final.
-- **Restore de diretório ou arquivo comprimido**: aceita tanto um diretório de backup quanto um `.tar.gz` diretamente, extraindo automaticamente quando necessário.
-- **Manifest de metadados**: grava um `manifest.json` com informações do backup (host, banco, tabelas, data/hora), usado pelo restore para garantir ordem e integridade.
-- **Prompt seguro de senha**: a senha pode ser fornecida via argumento ou digitada interativamente via prompt, evitando exposição no histórico do shell.
+- **Table-by-table logical backup**: exports the complete database schema and a `.tsv` data file per table, enabling easy inspection and selective restoration.
+- **Optional compression**: when using `--compress`, the backup directory is packaged as `.tar.gz` at the end.
+- **Restore from directory or compressed file**: accepts both a backup directory and a `.tar.gz` file directly, automatically extracting when necessary.
+- **Metadata manifest**: writes a `manifest.json` with backup information (host, database, tables, date/time), used by restore to ensure order and integrity.
+- **Secure password prompt**: password can be provided via argument or entered interactively via prompt, avoiding exposure in shell history.
 
-## Desenvolvimento
+## Development
 
-Para rodar o projeto localmente e contribuir, você precisará de:
+To run the project locally and contribute, you will need:
 
-- **`uv`** — gerenciador de dependências e ambiente virtual ([guia de instalação](https://docs.astral.sh/uv/getting-started/installation/))
-- **`mysqldump`** — utilitário do cliente MySQL, necessário em tempo de execução:
+- **`uv`** — dependency manager and virtual environment ([installation guide](https://docs.astral.sh/uv/getting-started/installation/))
+- **`mysqldump`** — MySQL client utility, required at runtime:
 
 ```bash
 sudo apt install mysql-client-core-8.0
 ```
 
-Clone o repositório e instale as dependências:
+Clone the repository and install dependencies:
 
 ```bash
-git clone <url-do-repositório>
-cd <diretório-do-projeto>
+git clone <repository-url>
+cd <project-directory>
 uv sync
 ```
 
-Execute a ferramenta diretamente pelo `uv`, sem precisar instalar:
+Run the tool directly via `uv`, without needing to install:
 
 ```bash
 uv run dumpit --help
@@ -39,29 +39,29 @@ uv run dumpit --help
 
 ## Build
 
-O projeto usa `uv` para gerar o pacote distributável:
+The project uses `uv` to generate the distributable package:
 
 ```bash
 uv build
 ```
 
-O artefato `.whl` será gerado no diretório `dist/`.
+The `.whl` artifact will be generated in the `dist/` directory.
 
-## Instalação
+## Installation
 
-**Requisito de runtime:** o `mysqldump` deve estar instalado no sistema onde a ferramenta for executada.
+**Runtime requirement:** `mysqldump` must be installed on the system where the tool is executed.
 
 ```bash
 sudo apt install mysql-client-core-8.0
 ```
 
-Com o arquivo `.whl` gerado (ou baixado de uma release), instale via `pip`:
+With the `.whl` file generated (or downloaded from a release), install via `pip`:
 
 ```bash
 pip install dist/dumpit-*.whl
 ```
 
-Verifique a instalação:
+Verify the installation:
 
 ```bash
 dumpit --help
@@ -73,66 +73,66 @@ dumpit --help
 dumpit [-h] [--version] {backup,restore} ...
 ```
 
-### Argumentos globais
+### Global Arguments
 
-| Argumento    | Descrição                          |
-| ------------ | ---------------------------------- |
-| `--version`  | Exibe a versão da ferramenta e sai |
-| `-h, --help` | Exibe a ajuda e sai                |
-
----
-
-### `backup` — Realizar backup do banco de dados
-
-```
-dumpit backup -u USER -d DATABASE -o DIR [opções]
-```
-
-| Argumento                 | Obrigatório | Descrição                                     |
-| ------------------------- | ----------- | --------------------------------------------- |
-| `-u, --user USER`         | Sim         | Usuário do MySQL                              |
-| `-d, --database DATABASE` | Sim         | Nome do banco de dados                        |
-| `-o, --output DIR`        | Sim         | Diretório de destino do backup                |
-| `-H, --host HOST`         | Não         | Host do MySQL (padrão: `localhost`)           |
-| `-P, --port PORT`         | Não         | Porta do MySQL (padrão: `3306`)               |
-| `-p, --password SENHA`    | Não         | Senha do MySQL (prompt interativo se omitida) |
-| `--compress`              | Não         | Comprime o backup em `.tar.gz` ao final       |
-
-**Exemplos:**
-
-```bash
-# Backup simples com prompt de senha
-dumpit backup -u root -d meu_banco -o ./backups
-
-# Backup com host/porta customizados e compressão
-dumpit backup -H 192.168.1.10 -P 3307 -u admin -d meu_banco -o ./backups --compress
-```
+| Argument     | Description                     |
+| ------------ | ------------------------------- |
+| `--version`  | Displays tool version and exits |
+| `-h, --help` | Displays help and exits         |
 
 ---
 
-### `restore` — Restaurar um backup
+### `backup` — Perform database backup
 
-> **Requisito:** o servidor MySQL deve ter `local_infile=ON` habilitado.
-
-```bash
-dumpit restore -u USER -d DATABASE -i PATH [opções]
+```
+dumpit backup -u USER -d DATABASE -o DIR [options]
 ```
 
-| Argumento                 | Obrigatório | Descrição                                     |
-| ------------------------- | ----------- | --------------------------------------------- |
-| `-u, --user USER`         | Sim         | Usuário do MySQL                              |
-| `-d, --database DATABASE` | Sim         | Nome do banco de dados                        |
-| `-i, --input PATH`        | Sim         | Diretório ou arquivo `.tar.gz` do backup      |
-| `-H, --host HOST`         | Não         | Host do MySQL (padrão: `localhost`)           |
-| `-P, --port PORT`         | Não         | Porta do MySQL (padrão: `3306`)               |
-| `-p, --password SENHA`    | Não         | Senha do MySQL (prompt interativo se omitida) |
+| Argument                  | Required | Description                                    |
+| ------------------------- | -------- | ---------------------------------------------- |
+| `-u, --user USER`         | Yes      | MySQL user                                     |
+| `-d, --database DATABASE` | Yes      | Database name                                  |
+| `-o, --output DIR`        | Yes      | Backup destination directory                   |
+| `-H, --host HOST`         | No       | MySQL host (default: `localhost`)              |
+| `-P, --port PORT`         | No       | MySQL port (default: `3306`)                   |
+| `-p, --password PASSWORD` | No       | MySQL password (interactive prompt if omitted) |
+| `--compress`              | No       | Compresses backup to `.tar.gz` at the end      |
 
-**Exemplos:**
+**Examples:**
 
 ```bash
-# Restaurar a partir de um diretório de backup
-dumpit restore -u root -d meu_banco -i ./backups/backup_meu_banco_20260527_120000
+# Simple backup with password prompt
+dumpit backup -u root -d my_database -o ./backups
 
-# Restaurar a partir de um arquivo comprimido
-dumpit restore -u root -d meu_banco -i ./backups/backup_meu_banco_20260527_120000.tar.gz
+# Backup with custom host/port and compression
+dumpit backup -H 192.168.1.10 -P 3307 -u admin -d my_database -o ./backups --compress
+```
+
+---
+
+### `restore` — Restore a backup
+
+> **Requirement:** the MySQL server must have `local_infile=ON` enabled.
+
+```bash
+dumpit restore -u USER -d DATABASE -i PATH [options]
+```
+
+| Argument                  | Required | Description                                    |
+| ------------------------- | -------- | ---------------------------------------------- |
+| `-u, --user USER`         | Yes      | MySQL user                                     |
+| `-d, --database DATABASE` | Yes      | Database name                                  |
+| `-i, --input PATH`        | Yes      | Backup directory or `.tar.gz` file             |
+| `-H, --host HOST`         | No       | MySQL host (default: `localhost`)              |
+| `-P, --port PORT`         | No       | MySQL port (default: `3306`)                   |
+| `-p, --password PASSWORD` | No       | MySQL password (interactive prompt if omitted) |
+
+**Examples:**
+
+```bash
+# Restore from a backup directory
+dumpit restore -u root -d my_database -i ./backups/backup_my_database_20260527_120000
+
+# Restore from a compressed file
+dumpit restore -u root -d my_database -i ./backups/backup_my_database_20260527_120000.tar.gz
 ```
